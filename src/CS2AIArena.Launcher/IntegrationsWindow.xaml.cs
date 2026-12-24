@@ -43,6 +43,11 @@ public partial class IntegrationsWindow : Window
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        if (System.Diagnostics.Process.GetProcessesByName("cs2").Length > 0)
+        {
+            MessageBox.Show("Feche o CS2 antes de instalar os plugins. Nenhum arquivo foi alterado.", "CS2 em execução", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         var confirm = MessageBox.Show(
             "Serão baixados os pacotes oficiais Bot Controller v0.10.3 e CS2 Smarter Bot v1.10.6. Os arquivos serão instalados em game/csgo/addons. Arquivos substituídos terão backup. O CS2 deve estar fechado. Deseja continuar?",
             "Confirmar instalação", MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -74,6 +79,11 @@ public partial class IntegrationsWindow : Window
     private void Restore_Click(object sender, RoutedEventArgs e)
     {
         if (_manager is null) return;
+        if (System.Diagnostics.Process.GetProcessesByName("cs2").Length > 0)
+        {
+            MessageBox.Show("Feche o CS2 antes de restaurar os arquivos.", "CS2 em execução", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (MessageBox.Show("Remover os arquivos gerenciados e restaurar as versões anteriores dos arquivos substituídos?",
             "Restaurar backup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
