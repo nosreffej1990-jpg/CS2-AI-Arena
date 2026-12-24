@@ -5,6 +5,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.IO.Compression;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -26,6 +28,10 @@ public sealed class BotIntegrationManager
 
     private static readonly PackageSpec[] Packages =
     [
+        new("Metamod Source 2.0.0 build 1494 Windows", "https://github.com/alliedmodders/metamod-source/releases/download/2.0.0.1494/mmsource-2.0.0-git1494-windows.zip",
+            "ee8d163a67aa17b524f50b3b747d65865ca3337bd1d08ea14634e4556ca13f10", false),
+        new("CounterStrikeSharp 1.0.381 Windows with runtime", "https://github.com/roflmuffin/CounterStrikeSharp/releases/download/v1.0.381/counterstrikesharp-with-runtime-windows-1.0.381.zip",
+            "df2167c937686b7f7e9612924f5ecf669be33a666dd7e4c690be6954d40944ac", false),
         new("Bot Controller Metamod Windows", "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-MM-windows-0.10.3.zip",
             "7c09a5301ce02d153b800d9caf1a588378eb7d2b00949d44dca82137bb0c20e8", false),
         new("Bot Controller CounterStrikeSharp API", "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-CSS-API-0.10.3.zip",
@@ -134,7 +140,35 @@ public sealed class BotIntegrationManager
                 }
             }
 
-            var state = new InstallState("BotController 0.10.3 + SmarterBot 1.10.6",
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report("Ativando Metamod no gameinfo.gi...");
+            string gameInfo = Path.Combine(_csgoRoot, "gameinfo.gi");
+            if (!File.Exists(gameInfo))
+                throw new FileNotFoundException("gameinfo.gi não foi encontrado. A ativação foi cancelada.", gameInfo);
+            string originalGameInfo = File.ReadAllText(gameInfo);
+            const string metamodSearchPath = "Game csgo/addons/metamod";
+            if (!Regex.IsMatch(originalGameInfo, @"(?m)^\s*Game\s+csgo/addons/metamod\s*$", RegexOptions.IgnoreCase))
+            {
+                string updatedGameInfo;
+                var lowViolence = Regex.Match(originalGameInfo, @"(?m)^(?<line>\s*Game_LowViolence\s+[^\r\n]+)$");
+                if (lowViolence.Success)
+                    updatedGameInfo = originalGameInfo.Insert(lowViolence.Index + lowViolence.Length, Environment.NewLine + "            " + metamodSearchPath);
+                else
+                {
+                    var searchPaths = Regex.Match(originalGameInfo, @"(?is)(SearchPaths\s*\{)");
+                    if (!searchPaths.Success)
+                        throw new InvalidDataException("Não foi possível localizar SearchPaths em gameinfo.gi.");
+                    updatedGameInfo = originalGameInfo.Insert(searchPaths.Index + searchPaths.Length, Environment.NewLine + "            " + metamodSearchPath);
+                }
+                string backup = Path.Combine(_stateRoot, "backups", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"), "gameinfo.gi");
+                Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+                File.Copy(gameInfo, backup, true);
+                backups[gameInfo] = backup;
+                File.WriteAllText(gameInfo, updatedGameInfo, new UTF8Encoding(false));
+                if (!installed.Contains(gameInfo, StringComparer.OrdinalIgnoreCase)) installed.Add(gameInfo);
+            }
+
+            var state = new InstallState("Metamod 2.0.0.1494 + CounterStrikeSharp 1.0.381 + BotController 0.10.3 + SmarterBot 1.10.6",
                 DateTime.UtcNow, installed, backups);
             File.WriteAllText(Path.Combine(_stateRoot, "install-state.json"),
                 JsonSerializer.Serialize(state, new JsonSerializerOptions { WriteIndented = true }));
