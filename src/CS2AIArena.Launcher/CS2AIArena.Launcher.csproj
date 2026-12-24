@@ -9,4 +9,7 @@
     <RootNamespace>CS2AIArena.Launcher</RootNamespace>
     <Version>0.1.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Assets\\**\\*.*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
