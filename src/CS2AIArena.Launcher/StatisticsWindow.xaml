@@ -14,7 +14,7 @@
    <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="TAXA DE VITÓRIA" Foreground="#8D9BA2"/><TextBlock Text="—" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
   </UniformGrid>
   <DockPanel Grid.Row="3" Margin="0,18,0,0">
-   <TextBlock Text="Ainda não há partidas registradas." Foreground="#D9A06B" VerticalAlignment="Center"/>
+   <TextBlock Text="A coleta de estatísticas reais será habilitada após validar a integração com os bots." Foreground="#D9A06B" VerticalAlignment="Center"/>
    <Button Content="FECHAR" DockPanel.Dock="Right" Padding="18,8" Click="Close_Click"/>
   </DockPanel>
  </Grid>
