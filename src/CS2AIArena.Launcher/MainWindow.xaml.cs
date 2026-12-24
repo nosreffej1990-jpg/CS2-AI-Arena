@@ -73,9 +73,18 @@ public partial class MainWindow : Window
     }
 
     private void Home_Click(object sender, RoutedEventArgs e) => _ = RunDiagnosticsAsync();
+    private void Statistics_Click(object sender, RoutedEventArgs e) => new StatisticsWindow { Owner = this }.ShowDialog();
 
-    private void Statistics_Click(object sender, RoutedEventArgs e) =>
-        new StatisticsWindow { Owner = this }.ShowDialog();
+    private void Integrations_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.Cs2InstallPath) || !Directory.Exists(_settings.Cs2InstallPath))
+        {
+            MessageBox.Show("Configure primeiro a pasta de instalação do CS2 em Configurações.",
+                "Integrações", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        new IntegrationsWindow(_settings.Cs2InstallPath) { Owner = this }.ShowDialog();
+    }
 
     private async void Diagnostics_Click(object sender, RoutedEventArgs e)
     {
@@ -98,8 +107,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void About_Click(object sender, RoutedEventArgs e) =>
-        new AboutWindow { Owner = this }.ShowDialog();
+    private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
 
     private async void StartArena_Click(object sender, RoutedEventArgs e)
     {
