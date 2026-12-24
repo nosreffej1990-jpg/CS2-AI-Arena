@@ -1,27 +1,32 @@
 <Window x:Class="CS2AIArena.Launcher.SettingsWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="CONFIGURAÇÕES" Height="390" Width="650" WindowStartupLocation="CenterOwner"
+ Title="CONFIGURAÇÕES" Height="470" Width="690" WindowStartupLocation="CenterOwner"
  ResizeMode="NoResize" Background="#111823" Foreground="#E9EEF0">
  <Grid Margin="28">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel>
    <TextBlock Text="CONFIGURAÇÕES DA ARENA" FontSize="23" FontWeight="Bold"/>
-   <TextBlock Text="INTEGRAÇÃO COM COUNTER-STRIKE 2" Foreground="#F3A13C" FontSize="10" FontWeight="Bold" Margin="0,7,0,0"/>
+   <TextBlock Text="CS2 + BOT IMPROVER" Foreground="#F3A13C" FontSize="10" FontWeight="Bold" Margin="0,7,0,0"/>
   </StackPanel>
-  <StackPanel Grid.Row="1" Margin="0,28,0,12">
+  <StackPanel Grid.Row="1" Margin="0,24,0,12">
    <TextBlock Text="PASTA DE INSTALAÇÃO DO CS2" Foreground="#AEB9C8" FontSize="11" FontWeight="Bold"/>
-   <DockPanel Margin="0,7,0,14">
+   <DockPanel Margin="0,7,0,16">
     <Button DockPanel.Dock="Right" Content="PROCURAR..." Padding="15,9" Margin="8,0,0,0" Click="Browse_Click"/>
     <TextBox x:Name="PathBox" Padding="10" Background="#202A38" Foreground="#F4F6FA" BorderBrush="#3C485A" VerticalContentAlignment="Center"/>
    </DockPanel>
+   <TextBlock Text="EXECUTÁVEL DO BOT IMPROVER (Panel.exe)" Foreground="#AEB9C8" FontSize="11" FontWeight="Bold"/>
+   <DockPanel Margin="0,7,0,16">
+    <Button DockPanel.Dock="Right" Content="PROCURAR..." Padding="15,9" Margin="8,0,0,0" Click="BrowsePanel_Click"/>
+    <TextBox x:Name="PanelPathBox" Padding="10" Background="#202A38" Foreground="#F4F6FA" BorderBrush="#3C485A" VerticalContentAlignment="Center"/>
+   </DockPanel>
    <Border Background="#202A38" BorderBrush="#354254" BorderThickness="1" Padding="14" CornerRadius="5">
     <StackPanel>
-     <TextBlock Text="INTEGRAÇÃO BOT IMPROVER" Foreground="#F3A13C" FontWeight="Bold" FontSize="11"/>
-     <TextBlock Text="A instalação do componente será guiada em uma etapa posterior. O launcher não modifica arquivos do CS2 nesta versão." TextWrapping="Wrap" Foreground="#C5CFDC" FontSize="12" Margin="0,7,0,0"/>
+     <TextBlock Text="INTEGRAÇÃO SEGURA" Foreground="#F3A13C" FontWeight="Bold" FontSize="11"/>
+     <TextBlock Text="O launcher abre o Panel.exe oficial, mas não altera gameinfo.gi nem as opções de inicialização. Selecione Bot Mode no painel upstream. Use somente partidas offline ou servidores privados próprios." TextWrapping="Wrap" Foreground="#C5CFDC" FontSize="12" Margin="0,7,0,0"/>
     </StackPanel>
    </Border>
-   <TextBlock Text="Uso destinado a partidas offline e servidores privados. Faça backup antes de instalar componentes de terceiros." TextWrapping="Wrap" Foreground="#D9A06B" FontSize="11" Margin="0,16,0,0"/>
+   <TextBlock Text="O Panel.exe é distribuído separadamente pelo projeto Bot Improver. Confira a licença e a versão antes de instalar." TextWrapping="Wrap" Foreground="#D9A06B" FontSize="11" Margin="0,14,0,0"/>
   </StackPanel>
   <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
    <Button Content="CANCELAR" Padding="16,9" Margin="0,0,8,0" Click="Cancel_Click"/>
