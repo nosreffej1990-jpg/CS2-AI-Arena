@@ -1,8 +1,10 @@
-using System.IO;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 
 namespace CS2AIArena.Launcher;
 
@@ -17,8 +19,26 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += async (_, _) => { LoadSettings(); await RunDiagnosticsAsync(); };
+        LoadSettings();
+        LoadHeroArtwork();
+        Loaded += async (_, _) => await RunDiagnosticsAsync();
         Closed += (_, _) => _http.Dispose();
+    }
+
+    private void LoadHeroArtwork()
+    {
+        // The distributable source bundle includes this cropped image from the user's approved visual reference.
+        // If it is absent (for example, a clean Git clone), the dark gradient remains as a safe fallback.
+        var imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "launcher-hero.webp");
+        if (!File.Exists(imagePath)) return;
+
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.UriSource = new Uri(imagePath, UriKind.Absolute);
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        HeroImage.Source = bitmap;
     }
 
     private void LoadSettings()
@@ -28,38 +48,51 @@ public partial class MainWindow : Window
             if (File.Exists(_settingsPath))
                 _settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(_settingsPath)) ?? Settings.Default;
         }
-        catch { _settings = Settings.Default; }
+        catch
+        {
+            _settings = Settings.Default;
+        }
     }
 
     private async Task RunDiagnosticsAsync()
     {
         bool cs2 = Process.GetProcessesByName("cs2").Length > 0;
-        GameStatus.Text = cs2 ? "CS2: PROCESSO DETECTADO" : "CS2: NÃO DETECTADO";
+        bool steam = Process.GetProcessesByName("steam").Length > 0;
+
+        GameStatus.Text = cs2 ? "CS2  •  PROCESSO DETECTADO" : "CS2  •  NÃO DETECTADO";
+        SteamStatus.Text = steam ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
+
+        bool ollamaOnline = false;
+        bool modelFound = false;
         try
         {
-            var response = await _http.GetAsync(_settings.OllamaUrl.TrimEnd('/') + "/api/tags");
+            using var response = await _http.GetAsync(_settings.OllamaUrl.TrimEnd('/') + "/api/tags");
             response.EnsureSuccessStatusCode();
             using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-            var found = json.RootElement.GetProperty("models").EnumerateArray()
-                .Any(m => m.GetProperty("name").GetString()?.StartsWith(_settings.Model.Split(':')[0], StringComparison.OrdinalIgnoreCase) == true);
-            RuntimeStatus.Text = found ? $"IA LOCAL: MODELO PRONTO ({_settings.Model})" : $"OLLAMA ONLINE: MODELO NÃO ENCONTRADO";
+            ollamaOnline = true;
+            modelFound = json.RootElement.GetProperty("models").EnumerateArray()
+                .Any(m => m.GetProperty("name").GetString()?.StartsWith(
+                    _settings.Model.Split(':')[0], StringComparison.OrdinalIgnoreCase) == true);
         }
-        catch { RuntimeStatus.Text = "IA LOCAL: OLLAMA INDISPONÍVEL"; }
-        BridgeStatus.Text = "INTEGRAÇÃO CS2: PENDENTE";
-        FooterText.Text = $"ÚLTIMA VERIFICAÇÃO {DateTime.Now:HH:mm:ss} // PROCESSO CS2 NÃO SIGNIFICA CONTROLE DE BOTS";
+        catch
+        {
+            // Ollama is optional during the visual/launcher milestone.
+        }
+
+        RuntimeStatus.Text = modelFound ? $"IA LOCAL PRONTA ({_settings.Model})" :
+            ollamaOnline ? "OLLAMA ONLINE • MODELO AUSENTE" : "IA LOCAL NÃO CONECTADA";
+        SystemStatus.Text = cs2 ? "CS2 detectado" : "Sistema pronto";
+        StatusDetail.Text = cs2
+            ? "Jogo aberto. Integração de bots ainda em validação."
+            : "Launcher operacional • aguardando Counter-Strike 2.";
+        BridgeStatus.Text = "BOT BRIDGE  •  PENDENTE";
+        FooterStatus.Text = $"{RuntimeStatus.Text}  •  BRIDGE: NÃO VALIDADA  •  {DateTime.Now:HH:mm:ss}";
     }
 
     private void Home_Click(object sender, RoutedEventArgs e)
     {
-        FooterText.Text = "TELA INICIAL // CS2 AI ARENA";
-    }
-
-    private async void Diagnostics_Click(object sender, RoutedEventArgs e)
-    {
-        await RunDiagnosticsAsync();
-        MessageBox.Show(
-            $"{RuntimeStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nA detecção do processo CS2 não confirma conexão com uma partida nem permite controlar bots.",
-            "Diagnóstico do sistema", MessageBoxButton.OK, MessageBoxImage.Information);
+        SystemStatus.Text = "Sistema pronto";
+        StatusDetail.Text = "Painel principal do CS2 AI ARENA.";
     }
 
     private void Statistics_Click(object sender, RoutedEventArgs e)
@@ -67,9 +100,12 @@ public partial class MainWindow : Window
         new StatisticsWindow { Owner = this }.ShowDialog();
     }
 
-    private void About_Click(object sender, RoutedEventArgs e)
+    private async void Diagnostics_Click(object sender, RoutedEventArgs e)
     {
-        new AboutWindow { Owner = this }.ShowDialog();
+        await RunDiagnosticsAsync();
+        MessageBox.Show(
+            $"{RuntimeStatus.Text}\n{SteamStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nDetectar o processo do jogo não significa que o launcher já controla bots.",
+            "Diagnóstico do sistema", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
@@ -79,20 +115,54 @@ public partial class MainWindow : Window
         {
             _settings = dialog.Result;
             Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
-            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(
+                _settings, new JsonSerializerOptions { WriteIndented = true }));
             _ = RunDiagnosticsAsync();
         }
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e)
+    {
+        new AboutWindow { Owner = this }.ShowDialog();
     }
 
     private async void StartArena_Click(object sender, RoutedEventArgs e)
     {
         await RunDiagnosticsAsync();
-        MessageBox.Show(
-            "A verificação foi concluída. O launcher ainda não iniciará uma partida porque a integração de controle dos bots com CS2 não foi implementada nem validada. Nenhum agente será iniciado em modo simulado.",
-            "Arena ainda indisponível", MessageBoxButton.OK, MessageBoxImage.Warning);
+        if (Process.GetProcessesByName("cs2").Length > 0)
+        {
+            MessageBox.Show(
+                "O Counter-Strike 2 já está em execução. A integração para configurar e controlar bots melhorados ainda está em desenvolvimento; nenhuma partida será simulada.",
+                "CS2 detectado", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo("steam://rungameid/730") { UseShellExecute = true });
+            MessageBox.Show(
+                "Solicitei à Steam que abra o Counter-Strike 2. A criação de partida e a ativação dos aprimoramentos serão habilitadas após a validação da integração.",
+                "Abrindo CS2", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Não foi possível abrir o CS2 pela Steam.\n{ex.Message}",
+                "Falha ao iniciar", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
 
 public sealed class Settings
