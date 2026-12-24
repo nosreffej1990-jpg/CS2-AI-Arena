@@ -1,3 +1,5 @@
+using Microsoft.Win32;
+using System.IO;
 using System.Windows;
 
 namespace CS2AIArena.Launcher;
@@ -10,19 +12,44 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         Result = settings;
-        UrlBox.Text = settings.OllamaUrl;
-        ModelBox.Text = settings.Model;
+        PathBox.Text = settings.Cs2InstallPath;
+    }
+
+    private void Browse_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog
+        {
+            Title = "Selecione cs2.exe",
+            Filter = "Counter-Strike 2 (cs2.exe)|cs2.exe",
+            CheckFileExists = true
+        };
+
+        if (picker.ShowDialog(this) != true) return;
+
+        var directory = new DirectoryInfo(Path.GetDirectoryName(picker.FileName)!);
+        if (directory.Name.Equals("win64", StringComparison.OrdinalIgnoreCase)
+            && directory.Parent?.Name.Equals("bin", StringComparison.OrdinalIgnoreCase) == true
+            && directory.Parent.Parent?.Name.Equals("game", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            PathBox.Text = directory.Parent.Parent.Parent?.FullName ?? directory.FullName;
+        }
+        else
+        {
+            PathBox.Text = directory.FullName;
+        }
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (!Uri.TryCreate(UrlBox.Text.Trim(), UriKind.Absolute, out _) || string.IsNullOrWhiteSpace(ModelBox.Text))
+        string path = PathBox.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(path) && !Directory.Exists(path))
         {
-            MessageBox.Show("Informe uma URL válida e o nome do modelo.", "Settings",
+            MessageBox.Show("A pasta informada não existe.", "Configurações",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        Result = new Settings { OllamaUrl = UrlBox.Text.Trim().TrimEnd('/'), Model = ModelBox.Text.Trim() };
+
+        Result = new Settings { Cs2InstallPath = path };
         DialogResult = true;
     }
 
