@@ -1,32 +1,48 @@
 # CS2 AI ARENA — Bot Controller + Smarter Bot
 
-## Pinned upstream packages
+## Pacotes fixados
 
-- Bot Controller v0.10.3 — Windows Metamod package and CounterStrikeSharp API package.
-- CS2 Smarter Bot v1.10.6 — BotState plugin package.
-- Upstream projects: https://github.com/XBribo/CS2-Bot-Controller and https://github.com/ed0ard/CS2-Smarter-Bot.
+- Metamod:Source 2.0.0 build 1494 (Windows).
+- CounterStrikeSharp 1.0.381 com runtime (Windows).
+- Bot Controller v0.10.3 (Metamod + API CounterStrikeSharp).
+- CS2 Smarter Bot v1.10.6 (BotState).
+- Microsoft Visual C++ Redistributable x64 é requisito do ambiente Windows. Nesta versão o launcher detecta sua presença, mas não instala nem remove o runtime; instale-o pelo distribuidor oficial da Microsoft se estiver ausente.
 
-The Smarter Bot README explicitly requires Bot Controller. Its project references \`BotControllerApi.dll\` with \`Private=false\`; install the matching Controller CSS API package alongside the Metamod plugin.
+## O que o launcher faz
 
-## Installation implemented in the launcher
+1. Baixa os cinco arquivos ZIP das URLs de release fixadas no código.
+2. Valida SHA-256 antes de extrair qualquer arquivo.
+3. Rejeita entradas ZIP com segmentos de caminho `..` e restringe os destinos a `game/csgo`.
+4. Faz backup dos arquivos substituídos em `%LocalAppData%\CS2AIArena\Integrations\backups`.
+5. Adiciona `Game csgo/addons/metamod` em `gameinfo.gi`, preservando cópia anterior.
+6. Grava um manifesto local para permitir restauração dos arquivos gerenciados.
+7. Impede a instalação/restauração quando o processo `cs2` está em execução.
 
-The Integrations window downloads the official release archives over HTTPS, verifies each pinned SHA-256, validates archive paths, and installs into \`game/csgo/addons\`. Existing files are backed up under \`%LocalAppData%\\CS2AIArena\\Integrations\\backups\`. A local manifest records installed paths and backup mappings. Restore removes managed files and restores files that existed before installation.
+O launcher não distribui os binários upstream dentro do repositório. Os downloads são feitos diretamente das releases oficiais. O rollback restaura os arquivos anteriores e remove os arquivos novos gerenciados. O Visual C++ Redistributable, por ser um runtime compartilhado do Windows, não é removido pelo rollback.
 
-The launcher does not bundle upstream binaries in its own executable or repository. This avoids redistributing third-party components and keeps release versions explicit.
+## Antes de instalar
 
-## Current pinned hashes
+- Selecione a raiz da instalação do servidor CS2 compatível, contendo `game/csgo/gameinfo.gi` e os binários esperados do CS2. Uma instalação comum do cliente Steam não deve ser presumida como servidor pronto.
+- Feche o CS2/servidor.
+- Confirme que o Visual C++ Redistributable x64 está instalado.
+- Use somente em servidor privado/offline sob seu controle.
 
-| Package | SHA-256 |
-|---|---|
-| BotController-MM-windows-0.10.3.zip | \`7c09a5301ce02d153b800d9caf1a588378eb7d2b00949d44dca82137bb0c20e8\` |
-| BotController-CSS-API-0.10.3.zip | \`49d47a7311e5389d1c54e42d1ad59ac453a023d28528083f4f47a9f228f4f6ea\` |
-| BotState.zip v1.10.6 | \`db2775d9f0155db50a1ad3fd0f401751757f82c9c2a37df7c2f22c8d94149b5c\` |
+## Verificação após instalar
 
-## Safety and limitations
+A presença dos arquivos no disco não comprova que os plugins foram carregados. Reinicie o servidor e verifique os logs. Use `meta list` para confirmar Metamod/CounterStrikeSharp e `bc_status` para validar o Bot Controller, conforme a documentação upstream. Registre os logs e resultados antes de considerar o teste funcional aprovado.
 
-- Intended only for offline bot matches and private servers controlled by the user.
-- Requires a compatible CS2 server installation, Metamod:Source and CounterStrikeSharp. The launcher installs the two named projects' packages; it does not install the general Metamod or CounterStrikeSharp frameworks.
-- It does not change \`gameinfo.gi\`, Steam launch options, anti-cheat settings, or matchmaking configuration.
-- File presence is not proof that the server loaded a plugin. Restart the server and inspect its plugin logs / use the upstream \`bc_status\` command.
-- Upstream projects are AGPL-3.0. The launcher downloads official release packages at install time; it does not bundle modified upstream source or binaries. Review upstream license notices before redistributing or modifying them.
-- Bot Controller's upstream README documents Windows and Linux server packages. This launcher currently downloads the Windows package only.
+## Limitações conhecidas desta versão
+
+- A compilação Windows valida o launcher, não o carregamento real dos plugins dentro do CS2.
+- A detecção do Visual C++ é implementada; instalação automática do runtime ainda não está implementada.
+- A estrutura interna dos arquivos ZIP precisa ser validada contra os releases atuais em um teste de instalação real antes de declarar a integração pronta para uso.
+- A instalação foi preparada para Windows; não cobre Linux/dedicated server Linux.
+- Não altera opções de inicialização da Steam, configurações de anti-cheat ou matchmaking.
+
+## Licenças
+
+Consulte os avisos e licenças dos projetos upstream antes de redistribuir ou modificar seus componentes:
+- https://github.com/XBribo/CS2-Bot-Controller
+- https://github.com/ed0ard/CS2-Smarter-Bot
+- https://github.com/roflmuffin/CounterStrikeSharp
+- https://github.com/alliedmodders/metamod-source
