@@ -55,3 +55,20 @@ Before enabling an upstream release:
 ## Current status
 
 Planning decision recorded. No upstream source, binaries, Panel code, or game files have been copied or modified by this commit.
+
+## Verified installation notes from upstream README
+
+The upstream Windows guide describes this flow:
+1. Download and extract the Windows release archive (`CS2BotImprover.zip`; it also documents a separate `CS2BotImprover_rules_unchanged.zip` for dedicated servers that are not exclusively bot-match servers).
+2. Keep `Panel.exe` separate; its `Panel/` licensing is not the same as the main AGPL-3.0 project.
+3. Copy the remaining package files into the CS2 `game/csgo` directory.
+4. Launch the upstream panel, select **Bot Mode**, and launch CS2.
+
+The upstream README also documents that switching between its bot mode and normal online mode involves restoring a backed-up `gameinfo.gi` and changing the `-insecure` launch option. Therefore, CS2 AI ARENA must **not** silently install this package or toggle launch options. A future guided installer must:
+- Show the exact files and launch options that will change.
+- Create and verify backups before any change.
+- Require an explicit user confirmation.
+- Provide a tested restore-to-normal-mode workflow.
+- Clearly state that Bot Improver is for offline bot matches/private bot games, not Valve matchmaking, FACEIT, or public third-party servers.
+
+Source: upstream `README.md` at https://github.com/ed0ard/CS2-Bot-Improver/blob/main/README.md. Re-check this guide and the selected release at implementation time because paths, package contents, and compatibility may change.
