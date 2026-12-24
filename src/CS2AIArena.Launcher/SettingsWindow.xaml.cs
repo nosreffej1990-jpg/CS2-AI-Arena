@@ -50,11 +50,17 @@ public partial class SettingsWindow : Window
     {
         string path = PathBox.Text.Trim();
         string panelPath = PanelPathBox.Text.Trim();
-        if (!string.IsNullOrWhiteSpace(path) && !Directory.Exists(path))
+        if (!string.IsNullOrWhiteSpace(path))
         {
-            MessageBox.Show("A pasta informada do CS2 não existe.", "Configurações",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            bool containsCs2 = Directory.Exists(path)
+                && (File.Exists(Path.Combine(path, "game", "bin", "win64", "cs2.exe"))
+                    || File.Exists(Path.Combine(path, "cs2.exe")));
+            if (!containsCs2)
+            {
+                MessageBox.Show("A pasta selecionada não contém uma instalação reconhecível do CS2 (cs2.exe). Selecione a pasta raiz correta do jogo.",
+                    "Configurações", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
         if (!string.IsNullOrWhiteSpace(panelPath)
             && (!File.Exists(panelPath)
