@@ -25,6 +25,8 @@ public partial class IntegrationsWindow : Window
             SmarterStatus.Text = "STATUS: CONFIGURE A PASTA DO CS2";
             return;
         }
+        var prerequisites = _manager.GetPrerequisiteStatus();
+        PrerequisiteStatus.Text = $"METAMOD: {(prerequisites.Metamod ? "DETECTADO" : "A INSTALAR")}  •  COUNTERSTRIKESHARP: {(prerequisites.CounterStrikeSharp ? "DETECTADO" : "A INSTALAR")}  •  VC++ X64: {(prerequisites.VisualCpp ? "DETECTADO" : "NÃO DETECTADO")}";
         var status = _manager.GetStatus();
         ControllerStatus.Text = status.Controller
             ? "STATUS: ARQUIVOS DO CONTROLLER DETECTADOS"
@@ -50,7 +52,7 @@ public partial class IntegrationsWindow : Window
             return;
         }
         var confirm = MessageBox.Show(
-            "Serão baixados os pacotes oficiais Bot Controller v0.10.3 e CS2 Smarter Bot v1.10.6. Os arquivos serão instalados em game/csgo/addons. Arquivos substituídos terão backup. O CS2 deve estar fechado. Deseja continuar?",
+            "Serão instalados Metamod:Source 2.0.0 build 1494, CounterStrikeSharp 1.0.381 com runtime, Bot Controller v0.10.3 e CS2 Smarter Bot v1.10.6. O launcher também adicionará a entrada do Metamod em gameinfo.gi. O arquivo original e arquivos substituídos terão backup. Feche o CS2 antes de continuar. Deseja autorizar?",
             "Confirmar instalação", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
 
