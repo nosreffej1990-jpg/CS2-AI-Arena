@@ -24,7 +24,7 @@
      <TextBlock Text="♟" FontSize="43" Foreground="White" Margin="0,0,13,0" VerticalAlignment="Center"/>
      <StackPanel VerticalAlignment="Center">
       <TextBlock FontSize="27" FontWeight="Black" LineHeight="27"><Run Text="CS2" Foreground="#F6F7FA"/><Run Text=" AI ARENA" Foreground="#FFFFFF"/></TextBlock>
-      <TextBlock Text="TACTICAL BOT TRAINING" FontSize="9" CharacterSpacing="180" Foreground="#8995A8"/>
+      <TextBlock Text="TACTICAL BOT TRAINING" FontSize="9" Foreground="#8995A8"/>
      </StackPanel>
     </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -57,10 +57,10 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
      <Border Background="#B8141C28" BorderBrush="#536174" BorderThickness="1" CornerRadius="3" Padding="12,7">
-      <TextBlock Text="MIRAGE  /  BOT TRAINING ARENA" FontSize="11" FontWeight="Bold" CharacterSpacing="100" Foreground="#F4F6FA"/>
+      <TextBlock Text="MIRAGE  /  BOT TRAINING ARENA" FontSize="11" FontWeight="Bold" Foreground="#F4F6FA"/>
      </Border>
      <Border Background="#B8141C28" BorderBrush="#536174" BorderThickness="1" CornerRadius="3" Padding="12,7" Margin="9,0,0,0">
-      <TextBlock Text="LOCAL AI SYSTEM" FontSize="11" FontWeight="Bold" CharacterSpacing="100" Foreground="#FFB04A"/>
+      <TextBlock Text="LOCAL AI SYSTEM" FontSize="11" FontWeight="Bold" Foreground="#FFB04A"/>
      </Border>
     </StackPanel>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,0">
