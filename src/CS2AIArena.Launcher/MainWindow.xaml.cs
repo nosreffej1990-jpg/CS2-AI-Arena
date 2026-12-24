@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
@@ -10,7 +9,6 @@ namespace CS2AIArena.Launcher;
 
 public partial class MainWindow : Window
 {
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(2) };
     private readonly string _settingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "CS2AIArena", "settings.json");
@@ -22,13 +20,10 @@ public partial class MainWindow : Window
         LoadSettings();
         LoadHeroArtwork();
         Loaded += async (_, _) => await RunDiagnosticsAsync();
-        Closed += (_, _) => _http.Dispose();
     }
 
     private void LoadHeroArtwork()
     {
-        // The distributable source bundle includes this cropped image from the user's approved visual reference.
-        // If it is absent (for example, a clean Git clone), the dark gradient remains as a safe fallback.
         var imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "launcher-hero.webp");
         if (!File.Exists(imagePath)) return;
 
@@ -54,39 +49,25 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task RunDiagnosticsAsync()
+    private Task RunDiagnosticsAsync()
     {
-        bool cs2 = Process.GetProcessesByName("cs2").Length > 0;
-        bool steam = Process.GetProcessesByName("steam").Length > 0;
+        bool cs2Running = Process.GetProcessesByName("cs2").Length > 0;
+        bool steamRunning = Process.GetProcessesByName("steam").Length > 0;
+        bool gamePathValid = !string.IsNullOrWhiteSpace(_settings.Cs2InstallPath)
+            && Directory.Exists(_settings.Cs2InstallPath)
+            && (File.Exists(Path.Combine(_settings.Cs2InstallPath, "game", "bin", "win64", "cs2.exe"))
+                || File.Exists(Path.Combine(_settings.Cs2InstallPath, "cs2.exe")));
 
-        GameStatus.Text = cs2 ? "CS2  •  PROCESSO DETECTADO" : "CS2  •  NÃO DETECTADO";
-        SteamStatus.Text = steam ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
-
-        bool ollamaOnline = false;
-        bool modelFound = false;
-        try
-        {
-            using var response = await _http.GetAsync(_settings.OllamaUrl.TrimEnd('/') + "/api/tags");
-            response.EnsureSuccessStatusCode();
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-            ollamaOnline = true;
-            modelFound = json.RootElement.GetProperty("models").EnumerateArray()
-                .Any(m => m.GetProperty("name").GetString()?.StartsWith(
-                    _settings.Model.Split(':')[0], StringComparison.OrdinalIgnoreCase) == true);
-        }
-        catch
-        {
-            // Ollama is optional during the visual/launcher milestone.
-        }
-
-        RuntimeStatus.Text = modelFound ? $"IA LOCAL PRONTA ({_settings.Model})" :
-            ollamaOnline ? "OLLAMA ONLINE • MODELO AUSENTE" : "IA LOCAL NÃO CONECTADA";
-        SystemStatus.Text = cs2 ? "CS2 detectado" : "Sistema pronto";
-        StatusDetail.Text = cs2
-            ? "Jogo aberto. Integração de bots ainda em validação."
-            : "Launcher operacional • aguardando Counter-Strike 2.";
-        BridgeStatus.Text = "BOT BRIDGE  •  PENDENTE";
-        FooterStatus.Text = $"{RuntimeStatus.Text}  •  BRIDGE: NÃO VALIDADA  •  {DateTime.Now:HH:mm:ss}";
+        GameStatus.Text = cs2Running ? "CS2  •  EM EXECUÇÃO" : "CS2  •  NÃO DETECTADO";
+        SteamStatus.Text = steamRunning ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
+        RuntimeStatus.Text = gamePathValid ? "PASTA DO CS2: CONFIGURADA" : "PASTA DO CS2: NÃO CONFIGURADA";
+        BridgeStatus.Text = "BOT IMPROVER  •  A VALIDAR";
+        SystemStatus.Text = cs2Running ? "CS2 detectado" : "Sistema pronto";
+        StatusDetail.Text = gamePathValid
+            ? "Launcher pronto • integração de bots ainda precisa ser validada."
+            : "Configure a pasta de instalação do CS2 para continuar.";
+        FooterStatus.Text = "INTEGRAÇÃO DE BOTS: NÃO VALIDADA • USO OFFLINE/PRIVADO";
+        return Task.CompletedTask;
     }
 
     private void Home_Click(object sender, RoutedEventArgs e)
@@ -104,7 +85,7 @@ public partial class MainWindow : Window
     {
         await RunDiagnosticsAsync();
         MessageBox.Show(
-            $"{RuntimeStatus.Text}\n{SteamStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nDetectar o processo do jogo não significa que o launcher já controla bots.",
+            $"{RuntimeStatus.Text}\n{SteamStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nA detecção do jogo não significa que os bots já estejam aprimorados. A integração será habilitada somente após validar os arquivos e a versão do CS2.",
             "Diagnóstico do sistema", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
@@ -129,25 +110,31 @@ public partial class MainWindow : Window
     private async void StartArena_Click(object sender, RoutedEventArgs e)
     {
         await RunDiagnosticsAsync();
+
         if (Process.GetProcessesByName("cs2").Length > 0)
         {
             MessageBox.Show(
-                "O Counter-Strike 2 já está em execução. A integração para configurar e controlar bots melhorados ainda está em desenvolvimento; nenhuma partida será simulada.",
+                "O Counter-Strike 2 já está em execução. A integração do Bot Improver ainda não foi validada por este launcher; nenhuma alteração será aplicada ao jogo.",
                 "CS2 detectado", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         try
         {
-            Process.Start(new ProcessStartInfo("steam://rungameid/730") { UseShellExecute = true });
+            string cs2Exe = Path.Combine(_settings.Cs2InstallPath, "game", "bin", "win64", "cs2.exe");
+            if (File.Exists(cs2Exe))
+                Process.Start(new ProcessStartInfo(cs2Exe) { WorkingDirectory = Path.GetDirectoryName(cs2Exe)! });
+            else
+                Process.Start(new ProcessStartInfo("steam://rungameid/730") { UseShellExecute = true });
+
             MessageBox.Show(
-                "Solicitei à Steam que abra o Counter-Strike 2. A criação de partida e a ativação dos aprimoramentos serão habilitadas após a validação da integração.",
+                "Solicitei à Steam que abra o Counter-Strike 2. A instalação e ativação do Bot Improver ainda serão feitas em uma etapa separada, com backup e validação.",
                 "Abrindo CS2", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Não foi possível abrir o CS2 pela Steam.\n{ex.Message}",
+                $"Não foi possível abrir o CS2.\n{ex.Message}",
                 "Falha ao iniciar", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -168,6 +155,5 @@ public partial class MainWindow : Window
 public sealed class Settings
 {
     public static Settings Default => new();
-    public string OllamaUrl { get; set; } = "http://127.0.0.1:11434";
-    public string Model { get; set; } = "qwen3:4b";
+    public string Cs2InstallPath { get; set; } = "";
 }
