@@ -60,6 +60,25 @@ public sealed class BotIntegrationManager
             Has("BotState.dll"));
     }
 
+
+    public (bool Metamod, bool CounterStrikeSharp, bool VisualCpp) GetPrerequisiteStatus()
+    {
+        string addons = Path.Combine(_csgoRoot, "addons");
+        bool metamod = Directory.Exists(Path.Combine(addons, "metamod")) &&
+            File.Exists(Path.Combine(addons, "metamod.vdf"));
+        bool css = Directory.Exists(Path.Combine(addons, "counterstrikesharp")) &&
+            File.Exists(Path.Combine(addons, "metamod", "counterstrikesharp.vdf"));
+        bool vcRuntime = false;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64");
+            vcRuntime = Convert.ToInt32(key?.GetValue("Installed") ?? 0) == 1;
+        }
+        catch { }
+        return (metamod, css, vcRuntime);
+    }
+
     public async Task InstallAsync(IProgress<string>? progress, CancellationToken cancellationToken = default)
     {
         if (!File.Exists(Path.Combine(_cs2Root, "game", "bin", "win64", "cs2.exe"))
