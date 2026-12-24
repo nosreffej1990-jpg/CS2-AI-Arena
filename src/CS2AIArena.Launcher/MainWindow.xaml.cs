@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += async (_, _) => { LoadSettings(); await RunDiagnosticsAsync(); };
+        Closed += (_, _) => _http.Dispose();
     }
 
     private void LoadSettings()
@@ -33,22 +34,43 @@ public partial class MainWindow : Window
     private async Task RunDiagnosticsAsync()
     {
         bool cs2 = Process.GetProcessesByName("cs2").Length > 0;
-        GameStatus.Text = cs2 ? "CS2: PROCESS DETECTED" : "CS2: NOT DETECTED";
+        GameStatus.Text = cs2 ? "CS2: PROCESSO DETECTADO" : "CS2: NÃO DETECTADO";
         try
         {
             var response = await _http.GetAsync(_settings.OllamaUrl.TrimEnd('/') + "/api/tags");
-            if (!response.IsSuccessStatusCode) throw new HttpRequestException();
+            response.EnsureSuccessStatusCode();
             using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var found = json.RootElement.GetProperty("models").EnumerateArray()
                 .Any(m => m.GetProperty("name").GetString()?.StartsWith(_settings.Model.Split(':')[0], StringComparison.OrdinalIgnoreCase) == true);
-            RuntimeStatus.Text = found ? $"LOCAL MODEL: READY ({_settings.Model})" : $"OLLAMA ONLINE: MODEL NOT FOUND ({_settings.Model})";
+            RuntimeStatus.Text = found ? $"IA LOCAL: MODELO PRONTO ({_settings.Model})" : $"OLLAMA ONLINE: MODELO NÃO ENCONTRADO";
         }
-        catch { RuntimeStatus.Text = "LOCAL MODEL: OLLAMA UNAVAILABLE"; }
-        BridgeStatus.Text = "BOT BRIDGE: NOT IMPLEMENTED";
-        FooterText.Text = $"DIAGNOSTICS {DateTime.Now:HH:mm:ss} // PROCESS DETECTION IS NOT SERVER CONTROL";
+        catch { RuntimeStatus.Text = "IA LOCAL: OLLAMA INDISPONÍVEL"; }
+        BridgeStatus.Text = "INTEGRAÇÃO CS2: PENDENTE";
+        FooterText.Text = $"ÚLTIMA VERIFICAÇÃO {DateTime.Now:HH:mm:ss} // PROCESSO CS2 NÃO SIGNIFICA CONTROLE DE BOTS";
     }
 
-    private async void Diagnostics_Click(object sender, RoutedEventArgs e) => await RunDiagnosticsAsync();
+    private void Home_Click(object sender, RoutedEventArgs e)
+    {
+        FooterText.Text = "TELA INICIAL // CS2 AI ARENA";
+    }
+
+    private async void Diagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        await RunDiagnosticsAsync();
+        MessageBox.Show(
+            $"{RuntimeStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nA detecção do processo CS2 não confirma conexão com uma partida nem permite controlar bots.",
+            "Diagnóstico do sistema", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void Statistics_Click(object sender, RoutedEventArgs e)
+    {
+        new StatisticsWindow { Owner = this }.ShowDialog();
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e)
+    {
+        new AboutWindow { Owner = this }.ShowDialog();
+    }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
@@ -65,8 +87,9 @@ public partial class MainWindow : Window
     private async void StartArena_Click(object sender, RoutedEventArgs e)
     {
         await RunDiagnosticsAsync();
-        MessageBox.Show("Arena indisponível: o controlador de bots para CS2 ainda não foi implementado e validado. Nenhum agente será iniciado em modo simulado.",
-            "CS2 AI ARENA", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(
+            "A verificação foi concluída. O launcher ainda não iniciará uma partida porque a integração de controle dos bots com CS2 não foi implementada nem validada. Nenhum agente será iniciado em modo simulado.",
+            "Arena ainda indisponível", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
