@@ -1,0 +1,9 @@
+<Application x:Class="CS2AIArena.Launcher.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <SolidColorBrush x:Key="ArenaOrange" Color="#E56B2F"/>
+  <SolidColorBrush x:Key="ArenaPanel" Color="#171D21"/>
+ </Application.Resources>
+</Application>
