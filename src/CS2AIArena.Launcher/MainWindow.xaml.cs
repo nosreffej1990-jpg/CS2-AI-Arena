@@ -59,8 +59,12 @@ public partial class MainWindow : Window
         GameStatus.Text = cs2Running ? "CS2  •  EM EXECUÇÃO" : "CS2  •  NÃO DETECTADO";
         SteamStatus.Text = steamRunning ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
         RuntimeStatus.Text = gamePathValid ? "PASTA DO CS2: CONFIGURADA" : "PASTA DO CS2: NÃO CONFIGURADA";
-        BridgeStatus.Text = panelConfigured ? "BOT IMPROVER  •  PAINEL DETECTADO" : "BOT IMPROVER  •  NÃO CONFIGURADO";
-        SystemStatus.Text = panelConfigured ? "Painel Bot Improver detectado" : "Sistema pronto";
+        BridgeStatus.Text = panelConfigured ? "PANEL.EXE  •  DETECTADO" : "BOT IMPROVER  •  NÃO CONFIGURADO";
+        BotImproverBadge.Text = panelConfigured ? "BOT IMPROVER CONFIGURADO" : "BOT IMPROVER PENDENTE";
+        BotImproverBadge.Foreground = panelConfigured
+            ? System.Windows.Media.Brushes.LightGreen
+            : System.Windows.Media.Brushes.Orange;
+        SystemStatus.Text = panelConfigured ? "Painel configurado" : "Configuração pendente";
         StatusDetail.Text = panelConfigured
             ? "Painel encontrado • selecione Bot Mode para iniciar partidas com bots."
             : "Configure a pasta do CS2 e o Panel.exe do Bot Improver.";
