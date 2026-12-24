@@ -8,13 +8,13 @@
   <TextBlock Text="ESTATÍSTICAS DA ARENA" FontSize="23" FontWeight="Bold"/>
   <TextBlock Grid.Row="1" Text="HISTÓRICO DE DESEMPENHO" Foreground="#8D9BA2" FontSize="10" Margin="0,7,0,20"/>
   <UniformGrid Grid.Row="2" Columns="2" Rows="2">
-   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="PARTIDAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
+   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="PARTIDAS" Foreground="#8D9BA2"/><TextBlock Text="—" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
    <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="VITÓRIAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
    <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="DERROTAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
    <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="TAXA DE VITÓRIA" Foreground="#8D9BA2"/><TextBlock Text="—" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
   </UniformGrid>
   <DockPanel Grid.Row="3" Margin="0,18,0,0">
-   <TextBlock Text="A coleta de estatísticas reais será habilitada após validar a integração com os bots." Foreground="#D9A06B" VerticalAlignment="Center"/>
+   <TextBlock Text="Telemetria ainda não conectada: os indicadores serão exibidos quando houver dados reais de partidas." Foreground="#D9A06B" VerticalAlignment="Center"/>
    <Button Content="FECHAR" DockPanel.Dock="Right" Padding="18,8" Click="Close_Click"/>
   </DockPanel>
  </Grid>
