@@ -1,0 +1,21 @@
+<Window x:Class="CS2AIArena.Launcher.StatisticsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ESTATÍSTICAS" Height="390" Width="560" WindowStartupLocation="CenterOwner"
+ ResizeMode="NoResize" Background="#111518" Foreground="#E9EEF0">
+ <Grid Margin="26">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="ESTATÍSTICAS DA ARENA" FontSize="23" FontWeight="Bold"/>
+  <TextBlock Grid.Row="1" Text="HISTÓRICO DE DESEMPENHO" Foreground="#8D9BA2" FontSize="10" Margin="0,7,0,20"/>
+  <UniformGrid Grid.Row="2" Columns="2" Rows="2">
+   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="PARTIDAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
+   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="VITÓRIAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
+   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="DERROTAS" Foreground="#8D9BA2"/><TextBlock Text="0" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
+   <Border Background="#1B2429" Margin="4" Padding="14"><StackPanel><TextBlock Text="TAXA DE VITÓRIA" Foreground="#8D9BA2"/><TextBlock Text="—" FontSize="30" FontWeight="Bold"/></StackPanel></Border>
+  </UniformGrid>
+  <DockPanel Grid.Row="3" Margin="0,18,0,0">
+   <TextBlock Text="Ainda não há partidas registradas." Foreground="#D9A06B" VerticalAlignment="Center"/>
+   <Button Content="FECHAR" DockPanel.Dock="Right" Padding="18,8" Click="Close_Click"/>
+  </DockPanel>
+ </Grid>
+</Window>
