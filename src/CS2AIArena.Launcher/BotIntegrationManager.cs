@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Diagnostics;
 
 namespace CS2AIArena.Launcher;
 
@@ -81,6 +82,8 @@ public sealed class BotIntegrationManager
 
     public async Task InstallAsync(IProgress<string>? progress, CancellationToken cancellationToken = default)
     {
+        if (Process.GetProcessesByName("cs2").Length > 0)
+            throw new InvalidOperationException("Feche o CS2 antes de instalar ou restaurar as integrações.");
         if (!File.Exists(Path.Combine(_cs2Root, "game", "bin", "win64", "cs2.exe"))
             && !File.Exists(Path.Combine(_cs2Root, "cs2.exe")))
             throw new InvalidOperationException("A pasta selecionada não contém uma instalação reconhecível do CS2.");
@@ -183,8 +186,9 @@ public sealed class BotIntegrationManager
                 Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
                 File.Copy(gameInfo, backup, true);
                 backups[gameInfo] = backup;
-                File.WriteAllText(gameInfo, updatedGameInfo, new UTF8Encoding(false));
+                // Register before writing so a partial write is also covered by rollback.
                 if (!installed.Contains(gameInfo, StringComparer.OrdinalIgnoreCase)) installed.Add(gameInfo);
+                File.WriteAllText(gameInfo, updatedGameInfo, new UTF8Encoding(false));
             }
 
             var state = new InstallState("Metamod 2.0.0.1494 + CounterStrikeSharp 1.0.381 + BotController 0.10.3 + SmarterBot 1.10.6",
@@ -216,14 +220,18 @@ public sealed class BotIntegrationManager
         if (!File.Exists(stateFile)) throw new InvalidOperationException("Não há instalação gerenciada para restaurar.");
         var state = JsonSerializer.Deserialize<InstallState>(File.ReadAllText(stateFile))
             ?? throw new InvalidDataException("Manifesto de instalação inválido.");
+        string csgoRoot = Path.GetFullPath(_csgoRoot) + Path.DirectorySeparatorChar;
         foreach (string file in state.InstalledFiles.AsEnumerable().Reverse())
         {
+            string safeFile = Path.GetFullPath(file);
+            if (!safeFile.StartsWith(csgoRoot, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Manifesto contém caminho fora da pasta do CS2.");
             if (state.Backups.TryGetValue(file, out string? backup) && File.Exists(backup))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-                File.Copy(backup, file, true);
+                Directory.CreateDirectory(Path.GetDirectoryName(safeFile)!);
+                File.Copy(backup, safeFile, true);
             }
-            else if (File.Exists(file)) File.Delete(file);
+            else if (File.Exists(safeFile)) File.Delete(safeFile);
         }
         File.Delete(stateFile);
     }
