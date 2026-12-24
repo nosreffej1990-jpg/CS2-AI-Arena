@@ -21,7 +21,9 @@ Detectar o processo cs2.exe não significa estar conectado ao servidor nem contr
 O projeto é destinado a partidas offline e servidores privados. Não usar em matchmaking oficial, FACEIT ou servidores públicos de terceiros.
 
 ## Launcher e arte
-A interface WPF usa a arte de Mirage com os três operadores ilustrativos. O arquivo `launcher-hero.webp` deve ser colocado em `src/CS2AIArena.Launcher/Assets/`; ele está no pacote de arte fornecido separadamente. O launcher inclui seleção da pasta do CS2, detecção básica de Steam/CS2, diagnóstico e abertura do jogo pela Steam. Ainda não instala nem ativa automaticamente o Bot Improver.
+Versão atual do launcher: **0.2.1**. Em Configurações, selecione a pasta do CS2 e o caminho do `Panel.exe` oficial do Bot Improver. O botão **Iniciar Arena** abre esse painel; selecione **Bot Mode** e use **Launch CS2** nele. O launcher não altera automaticamente `gameinfo.gi` nem as opções de inicialização.
+
+A interface WPF usa a arte de Mirage com os três operadores ilustrativos. O arquivo `launcher-hero.webp` deve ser colocado em `src/CS2AIArena.Launcher/Assets/`; ele está no pacote de arte fornecido separadamente. Sem esse arquivo, a interface abre sem a imagem de fundo. O launcher inclui seleção da pasta do CS2, detecção básica de Steam/CS2, diagnóstico e abertura do jogo pela Steam. Ainda não instala nem ativa automaticamente o Bot Improver.
 
 ## Build
 O workflow em .github/workflows/build-windows.yml compila e publica o launcher para Windows x64 usando .NET 10. O executável só será distribuído depois de uma compilação bem-sucedida.
