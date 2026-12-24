@@ -32,6 +32,7 @@
      <Button Style="{StaticResource NavButton}" Content="▥  Estatísticas" Click="Statistics_Click"/>
      <Button Style="{StaticResource NavButton}" Content="⚙  Configurações" Click="Settings_Click"/>
      <Button Style="{StaticResource NavButton}" Content="ⓘ  Sobre" Click="About_Click"/>
+     <Button Style="{StaticResource NavButton}" Content="↻  Diagnóstico" Click="Diagnostics_Click"/>
     </StackPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
      <Button Style="{StaticResource WindowButton}" Content="—" Click="Minimize_Click"/>
@@ -88,7 +89,8 @@
     <StackPanel VerticalAlignment="Center">
      <TextBlock Text="CS2 AI ARENA" FontSize="14" FontWeight="ExtraBold" Foreground="#F5F7FA"/>
      <TextBlock Text="Melhorias de bots • partidas offline e servidores privados" FontSize="11" Foreground="#8995A8" Margin="0,4,0,0"/>
-     <TextBlock x:Name="FooterStatus" Text="BRIDGE: PENDENTE DE VALIDAÇÃO  •  OLLAMA: VERIFICANDO" FontSize="9" Foreground="#D79B55" Margin="0,7,0,0"/>
+     <TextBlock x:Name="RuntimeStatus" Text="IA LOCAL: VERIFICANDO" FontSize="9" Foreground="#D79B55" Margin="0,7,0,0"/>
+     <TextBlock x:Name="FooterStatus" Text="BRIDGE: PENDENTE DE VALIDAÇÃO" FontSize="9" Foreground="#D79B55" Margin="0,3,0,0"/>
     </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
      <Border Background="#1A222F" CornerRadius="4" Padding="12,8" Margin="5,0"><TextBlock x:Name="SteamStatus" Text="STEAM  •  NÃO VERIFICADA" FontSize="10" Foreground="#AEB9C8"/></Border>
