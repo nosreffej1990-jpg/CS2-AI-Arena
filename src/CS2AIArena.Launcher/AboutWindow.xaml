@@ -9,8 +9,8 @@
   <StackPanel Grid.Row="1" Margin="0,22,0,10">
    <TextBlock Text="TACTICAL OPERATIONS CENTER" Foreground="#E5A16F" FontWeight="Bold"/>
    <TextBlock Text="Launcher para orquestração e testes de agentes locais de IA no Counter-Strike 2." TextWrapping="Wrap" Margin="0,12,0,12"/>
-   <TextBlock Text="Versão: 0.1.0 — Fundação do launcher" Foreground="#A3AFB5"/>
-   <TextBlock Text="Os três operadores são elementos ilustrativos da identidade visual. A integração de controle com CS2 ainda está em desenvolvimento." TextWrapping="Wrap" Foreground="#D9A06B" Margin="0,14,0,0"/>
+   <TextBlock Text="Versão: 0.2.0 — Launcher e diagnóstico do CS2" Foreground="#A3AFB5"/>
+   <TextBlock Text="Os três operadores são elementos ilustrativos da identidade visual. A integração do Bot Improver ainda será validada. Os operadores são apenas mascotes visuais." TextWrapping="Wrap" Foreground="#D9A06B" Margin="0,14,0,0"/>
   </StackPanel>
   <Button Grid.Row="2" Content="FECHAR" HorizontalAlignment="Right" Padding="18,8" Click="Close_Click"/>
  </Grid>
