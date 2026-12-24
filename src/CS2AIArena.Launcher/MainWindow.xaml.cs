@@ -26,7 +26,6 @@ public partial class MainWindow : Window
     {
         var imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "launcher-hero.webp");
         if (!File.Exists(imagePath)) return;
-
         var bitmap = new BitmapImage();
         bitmap.BeginInit();
         bitmap.UriSource = new Uri(imagePath, UriKind.Absolute);
@@ -43,10 +42,7 @@ public partial class MainWindow : Window
             if (File.Exists(_settingsPath))
                 _settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(_settingsPath)) ?? Settings.Default;
         }
-        catch
-        {
-            _settings = Settings.Default;
-        }
+        catch { _settings = Settings.Default; }
     }
 
     private Task RunDiagnosticsAsync()
@@ -57,35 +53,31 @@ public partial class MainWindow : Window
             && Directory.Exists(_settings.Cs2InstallPath)
             && (File.Exists(Path.Combine(_settings.Cs2InstallPath, "game", "bin", "win64", "cs2.exe"))
                 || File.Exists(Path.Combine(_settings.Cs2InstallPath, "cs2.exe")));
+        bool panelConfigured = !string.IsNullOrWhiteSpace(_settings.BotImproverPanelPath)
+            && File.Exists(_settings.BotImproverPanelPath);
 
         GameStatus.Text = cs2Running ? "CS2  •  EM EXECUÇÃO" : "CS2  •  NÃO DETECTADO";
         SteamStatus.Text = steamRunning ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
         RuntimeStatus.Text = gamePathValid ? "PASTA DO CS2: CONFIGURADA" : "PASTA DO CS2: NÃO CONFIGURADA";
-        BridgeStatus.Text = "BOT IMPROVER  •  A VALIDAR";
-        SystemStatus.Text = cs2Running ? "CS2 detectado" : "Sistema pronto";
-        StatusDetail.Text = gamePathValid
-            ? "Launcher pronto • integração de bots ainda precisa ser validada."
-            : "Configure a pasta de instalação do CS2 para continuar.";
-        FooterStatus.Text = "INTEGRAÇÃO DE BOTS: NÃO VALIDADA • USO OFFLINE/PRIVADO";
+        BridgeStatus.Text = panelConfigured ? "BOT IMPROVER  •  PAINEL DETECTADO" : "BOT IMPROVER  •  NÃO CONFIGURADO";
+        SystemStatus.Text = panelConfigured ? "Painel Bot Improver detectado" : "Sistema pronto";
+        StatusDetail.Text = panelConfigured
+            ? "Painel encontrado • selecione Bot Mode para iniciar partidas com bots."
+            : "Configure a pasta do CS2 e o Panel.exe do Bot Improver.";
+        FooterStatus.Text = "MODO DE USO: PARTIDAS OFFLINE E SERVIDORES PRIVADOS";
         return Task.CompletedTask;
     }
 
-    private void Home_Click(object sender, RoutedEventArgs e)
-    {
-        SystemStatus.Text = "Sistema pronto";
-        StatusDetail.Text = "Painel principal do CS2 AI ARENA.";
-    }
+    private void Home_Click(object sender, RoutedEventArgs e) => _ = RunDiagnosticsAsync();
 
-    private void Statistics_Click(object sender, RoutedEventArgs e)
-    {
+    private void Statistics_Click(object sender, RoutedEventArgs e) =>
         new StatisticsWindow { Owner = this }.ShowDialog();
-    }
 
     private async void Diagnostics_Click(object sender, RoutedEventArgs e)
     {
         await RunDiagnosticsAsync();
         MessageBox.Show(
-            $"{RuntimeStatus.Text}\n{SteamStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nA detecção do jogo não significa que os bots já estejam aprimorados. A integração será habilitada somente após validar os arquivos e a versão do CS2.",
+            $"{RuntimeStatus.Text}\n{SteamStatus.Text}\n{GameStatus.Text}\n{BridgeStatus.Text}\n\nA presença do Panel.exe não confirma que os arquivos do mod estejam instalados ou ativos. O modo Bot deve ser selecionado no painel oficial do Bot Improver.",
             "Diagnóstico do sistema", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
@@ -102,39 +94,41 @@ public partial class MainWindow : Window
         }
     }
 
-    private void About_Click(object sender, RoutedEventArgs e)
-    {
+    private void About_Click(object sender, RoutedEventArgs e) =>
         new AboutWindow { Owner = this }.ShowDialog();
-    }
 
     private async void StartArena_Click(object sender, RoutedEventArgs e)
     {
         await RunDiagnosticsAsync();
-
         if (Process.GetProcessesByName("cs2").Length > 0)
         {
             MessageBox.Show(
-                "O Counter-Strike 2 já está em execução. A integração do Bot Improver ainda não foi validada por este launcher; nenhuma alteração será aplicada ao jogo.",
+                "O Counter-Strike 2 já está em execução. Feche o jogo antes de alterar o modo pelo Bot Improver.",
                 "CS2 detectado", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-
+        if (string.IsNullOrWhiteSpace(_settings.BotImproverPanelPath)
+            || !File.Exists(_settings.BotImproverPanelPath))
+        {
+            MessageBox.Show(
+                "O Panel.exe do Bot Improver ainda não foi configurado. Abra Configurações e selecione o executável oficial. O launcher não vai iniciar o CS2 em modo normal por engano.",
+                "Bot Improver não configurado", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         try
         {
-            string cs2Exe = Path.Combine(_settings.Cs2InstallPath, "game", "bin", "win64", "cs2.exe");
-            if (File.Exists(cs2Exe))
-                Process.Start(new ProcessStartInfo(cs2Exe) { WorkingDirectory = Path.GetDirectoryName(cs2Exe)! });
-            else
-                Process.Start(new ProcessStartInfo("steam://rungameid/730") { UseShellExecute = true });
-
+            Process.Start(new ProcessStartInfo(_settings.BotImproverPanelPath)
+            {
+                WorkingDirectory = Path.GetDirectoryName(_settings.BotImproverPanelPath)!,
+                UseShellExecute = true
+            });
             MessageBox.Show(
-                "Solicitei à Steam que abra o Counter-Strike 2. A instalação e ativação do Bot Improver ainda serão feitas em uma etapa separada, com backup e validação.",
-                "Abrindo CS2", MessageBoxButton.OK, MessageBoxImage.Information);
+                "O painel oficial do Bot Improver foi aberto. Selecione Bot Mode e use Launch CS2 dentro dele. Utilize somente partidas offline ou servidores privados próprios.",
+                "Painel aberto", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"Não foi possível abrir o CS2.\n{ex.Message}",
+            MessageBox.Show($"Não foi possível abrir o Bot Improver.\n{ex.Message}",
                 "Falha ao iniciar", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -143,12 +137,9 @@ public partial class MainWindow : Window
     {
         if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
-
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
     private void Maximize_Click(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }
 
@@ -156,4 +147,5 @@ public sealed class Settings
 {
     public static Settings Default => new();
     public string Cs2InstallPath { get; set; } = "";
+    public string BotImproverPanelPath { get; set; } = "";
 }
