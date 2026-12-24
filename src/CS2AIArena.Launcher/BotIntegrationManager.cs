@@ -87,6 +87,8 @@ public sealed class BotIntegrationManager
         if (!File.Exists(Path.Combine(_cs2Root, "game", "bin", "win64", "cs2.exe"))
             && !File.Exists(Path.Combine(_cs2Root, "cs2.exe")))
             throw new InvalidOperationException("A pasta selecionada não contém uma instalação reconhecível do CS2.");
+        if (File.Exists(Path.Combine(_stateRoot, "install-state.json")))
+            throw new InvalidOperationException("Já existe uma integração gerenciada. Restaure a instalação atual antes de executar uma nova instalação.");
         Directory.CreateDirectory(_csgoRoot);
         Directory.CreateDirectory(_stateRoot);
 
@@ -155,10 +157,11 @@ public sealed class BotIntegrationManager
                         File.Copy(full, backup, true);
                         backups[full] = backup;
                     }
+                    // Register the destination before writing: a failed/partial copy must be rolled back.
+                    if (!installed.Contains(full, StringComparer.OrdinalIgnoreCase)) installed.Add(full);
                     using var input = entry.Open();
                     using var output = File.Create(full);
                     await input.CopyToAsync(output, cancellationToken);
-                    if (!installed.Contains(full, StringComparer.OrdinalIgnoreCase)) installed.Add(full);
                 }
             }
 
