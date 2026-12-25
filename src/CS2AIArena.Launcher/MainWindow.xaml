@@ -64,8 +64,8 @@
       </StackPanel>
       <TextBlock x:Name="StatusDetail" Text="Verificando componentes..." Foreground="#C3CAD5" FontSize="12" Margin="19,5,0,0"/></StackPanel>
      </Border>
-     <Button x:Name="StartButton" Click="StartArena_Click" Background="#F47A08" Foreground="White" BorderBrush="#FFB23D" BorderThickness="2" Padding="52,18" FontSize="27" FontWeight="Black" Cursor="Hand" MinWidth="480">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><TextBlock Text="▶" FontSize="29" Margin="0,0,18,0" VerticalAlignment="Center"/><TextBlock Text="INICIAR ARENA" VerticalAlignment="Center"/></StackPanel>
+     <Button x:Name="StartButton" Click="StartArena_Click" Background="#F47A08" Foreground="White" BorderBrush="#FFB23D" BorderThickness="2" Padding="52,18" FontSize="25" FontWeight="Black" Cursor="Hand" MinWidth="480">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><TextBlock Text="▶" FontSize="29" Margin="0,0,18,0" VerticalAlignment="Center"/><TextBlock Text="ABRIR PAINEL BOT" VerticalAlignment="Center"/></StackPanel>
      </Button>
     </StackPanel>
    </Grid>
