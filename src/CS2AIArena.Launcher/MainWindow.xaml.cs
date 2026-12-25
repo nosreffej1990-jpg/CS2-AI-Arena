@@ -55,19 +55,32 @@ public partial class MainWindow : Window
                 || File.Exists(Path.Combine(_settings.Cs2InstallPath, "cs2.exe")));
         bool panelConfigured = !string.IsNullOrWhiteSpace(_settings.BotImproverPanelPath)
             && File.Exists(_settings.BotImproverPanelPath);
+        var integration = gamePathValid
+            ? new BotIntegrationManager(_settings.Cs2InstallPath)
+            : null;
+        var pluginStatus = integration?.GetStatus() ?? (Controller: false, Api: false, SmarterBot: false);
+        var prerequisites = integration?.GetPrerequisiteStatus() ?? (Metamod: false, CounterStrikeSharp: false, VisualCpp: false);
+        bool filesDetected = pluginStatus.Controller && pluginStatus.Api && pluginStatus.SmarterBot;
+        bool baseDetected = prerequisites.Metamod && prerequisites.CounterStrikeSharp;
 
         GameStatus.Text = cs2Running ? "CS2  •  EM EXECUÇÃO" : "CS2  •  NÃO DETECTADO";
         SteamStatus.Text = steamRunning ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
         RuntimeStatus.Text = gamePathValid ? "PASTA DO CS2: CONFIGURADA" : "PASTA DO CS2: NÃO CONFIGURADA";
         BridgeStatus.Text = panelConfigured ? "PANEL.EXE  •  DETECTADO" : "BOT IMPROVER  •  NÃO CONFIGURADO";
-        BotImproverBadge.Text = panelConfigured ? "BOT IMPROVER CONFIGURADO" : "BOT IMPROVER PENDENTE";
-        BotImproverBadge.Foreground = panelConfigured
+        BotImproverBadge.Text = filesDetected
+            ? "ARQUIVOS DOS PLUGINS DETECTADOS"
+            : "INTEGRAÇÃO AINDA NÃO CONFIRMADA";
+        BotImproverBadge.Foreground = filesDetected
             ? System.Windows.Media.Brushes.LightGreen
             : System.Windows.Media.Brushes.Orange;
-        SystemStatus.Text = panelConfigured ? "Painel configurado" : "Configuração pendente";
-        StatusDetail.Text = panelConfigured
-            ? "Painel encontrado • selecione Bot Mode para iniciar partidas com bots."
-            : "Configure a pasta do CS2 e o Panel.exe do Bot Improver.";
+        SystemStatus.Text = filesDetected
+            ? "Arquivos da integração encontrados"
+            : "Integração não confirmada";
+        StatusDetail.Text = !gamePathValid
+            ? "Configure uma raiz compatível do CS2 para verificar os plugins."
+            : filesDetected
+                ? $"Metamod/CSS: {(baseDetected ? "detectados" : "não detectados")} • arquivos dos plugins encontrados; carregamento em runtime ainda não verificado."
+                : "Arquivos de um ou mais plugins não encontrados. A presença do Panel.exe é uma verificação separada.";
         FooterStatus.Text = "MODO DE USO: PARTIDAS OFFLINE E SERVIDORES PRIVADOS";
         return Task.CompletedTask;
     }
@@ -115,7 +128,7 @@ public partial class MainWindow : Window
         if (Process.GetProcessesByName("cs2").Length > 0)
         {
             MessageBox.Show(
-                "O Counter-Strike 2 já está em execução. Feche o jogo antes de alterar o modo pelo Bot Improver.",
+                "O Counter-Strike 2 já está em execução. Feche o jogo antes de abrir ou configurar o painel do Bot Improver.",
                 "CS2 detectado", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -135,7 +148,7 @@ public partial class MainWindow : Window
                 UseShellExecute = true
             });
             MessageBox.Show(
-                "O painel oficial do Bot Improver foi aberto. Selecione Bot Mode e use Launch CS2 dentro dele. Utilize somente partidas offline ou servidores privados próprios.",
+                "O painel externo do Bot Improver foi aberto. O launcher não iniciou o CS2 nem confirmou que os plugins estejam carregados. Selecione Bot Mode e use Launch CS2 no painel. Utilize somente partidas offline ou servidores privados próprios.",
                 "Painel aberto", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
