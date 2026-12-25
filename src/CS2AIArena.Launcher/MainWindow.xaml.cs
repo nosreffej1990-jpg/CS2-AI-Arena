@@ -60,8 +60,8 @@ public partial class MainWindow : Window
             : null;
         var pluginStatus = integration?.GetStatus() ?? (Controller: false, Api: false, SmarterBot: false);
         var prerequisites = integration?.GetPrerequisiteStatus() ?? (Metamod: false, CounterStrikeSharp: false, VisualCpp: false);
-        bool filesDetected = pluginStatus.Controller && pluginStatus.Api && pluginStatus.SmarterBot;
         bool baseDetected = prerequisites.Metamod && prerequisites.CounterStrikeSharp;
+        bool filesDetected = pluginStatus.Controller && pluginStatus.Api && pluginStatus.SmarterBot && baseDetected;
 
         GameStatus.Text = cs2Running ? "CS2  •  EM EXECUÇÃO" : "CS2  •  NÃO DETECTADO";
         SteamStatus.Text = steamRunning ? "STEAM  •  EM EXECUÇÃO" : "STEAM  •  NÃO DETECTADA";
@@ -76,6 +76,12 @@ public partial class MainWindow : Window
         SystemStatus.Text = filesDetected
             ? "Arquivos da integração encontrados"
             : "Integração não confirmada";
+        StatusIndicator.Fill = filesDetected
+            ? System.Windows.Media.Brushes.LightGreen
+            : System.Windows.Media.Brushes.Orange;
+        SystemStatus.Foreground = filesDetected
+            ? System.Windows.Media.Brushes.LightGreen
+            : System.Windows.Media.Brushes.Orange;
         StatusDetail.Text = !gamePathValid
             ? "Configure uma raiz compatível do CS2 para verificar os plugins."
             : filesDetected
