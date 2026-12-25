@@ -6,8 +6,8 @@
  <Window.Resources>
   <Style x:Key="NavButton" TargetType="Button">
    <Setter Property="Foreground" Value="#DCE2EC"/><Setter Property="Background" Value="Transparent"/>
-   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="16,12"/>
-   <Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="13,12"/>
+   <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="2,0"/>
   </Style>
   <Style x:Key="WindowButton" TargetType="Button" BasedOn="{StaticResource NavButton}">
@@ -16,7 +16,6 @@
  </Window.Resources>
  <Grid>
   <Grid.RowDefinitions><RowDefinition Height="82"/><RowDefinition Height="*"/><RowDefinition Height="128"/></Grid.RowDefinitions>
-  <!-- Header -->
   <Border Grid.Row="0" Background="#101521" BorderBrush="#303849" BorderThickness="0,0,0,1" MouseLeftButtonDown="Header_MouseLeftButtonDown">
    <Grid Margin="28,0,22,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="390"/><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
@@ -31,6 +30,7 @@
      <Button Style="{StaticResource NavButton}" Content="⌂  Início" Click="Home_Click" BorderBrush="#FF941F" BorderThickness="0,0,0,3"/>
      <Button Style="{StaticResource NavButton}" Content="▥  Estatísticas" Click="Statistics_Click"/>
      <Button Style="{StaticResource NavButton}" Content="⚙  Configurações" Click="Settings_Click"/>
+     <Button Style="{StaticResource NavButton}" Content="⬡  Integrações" Click="Integrations_Click"/>
      <Button Style="{StaticResource NavButton}" Content="ⓘ  Sobre" Click="About_Click"/>
      <Button Style="{StaticResource NavButton}" Content="↻  Diagnóstico" Click="Diagnostics_Click"/>
     </StackPanel>
@@ -41,18 +41,30 @@
     </StackPanel>
    </Grid>
   </Border>
-  <!-- Hero -->
   <Grid Grid.Row="1" ClipToBounds="True">
-   <Image x:Name="HeroImage" Stretch="UniformToFill" Opacity="0.96"/>
-   <Rectangle>
-    <Rectangle.Fill>
-     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-      <GradientStop Color="#100D1622" Offset="0"/>
-      <GradientStop Color="#000D1420" Offset="0.42"/>
-      <GradientStop Color="#C00B101A" Offset="1"/>
-     </LinearGradientBrush>
-    </Rectangle.Fill>
-   </Rectangle>
+   <Border Background="#0B111D"/>
+   <Image x:Name="HeroImage" Stretch="UniformToFill" Opacity="0.82"/>
+   <Grid IsHitTestVisible="False" Opacity="0.22">
+    <Rectangle>
+     <Rectangle.Fill>
+      <DrawingBrush TileMode="Tile" Viewport="0,0,64,64" ViewportUnits="Absolute" Viewbox="0,0,64,64" ViewboxUnits="Absolute">
+       <DrawingBrush.Drawing>
+        <GeometryDrawing Brush="Transparent">
+         <GeometryDrawing.Pen><Pen Brush="#34445A" Thickness="1"/>
+         </GeometryDrawing.Pen>
+         <GeometryDrawing.Geometry><GeometryGroup>
+          <LineGeometry StartPoint="0,0" EndPoint="64,0"/>
+          <LineGeometry StartPoint="0,0" EndPoint="0,64"/>
+         </GeometryGroup></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+       </DrawingBrush.Drawing>
+      </DrawingBrush>
+     </Rectangle.Fill>
+    </Rectangle>
+   </Grid>
+   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#440D1622" Offset="0"/><GradientStop Color="#660D1420" Offset="0.42"/><GradientStop Color="#E00B101A" Offset="1"/>
+   </LinearGradientBrush></Rectangle.Fill></Rectangle>
    <Grid Margin="54,28,54,24">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
@@ -63,29 +75,22 @@
       <TextBlock x:Name="BotImproverBadge" Text="BOT IMPROVER: VERIFICANDO" FontSize="11" FontWeight="Bold" Foreground="#FFB04A"/>
      </Border>
     </StackPanel>
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,0">
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom">
      <Border Background="#D9121722" BorderBrush="#485467" BorderThickness="1" CornerRadius="6" Padding="17,12" Margin="0,0,18,0" MinWidth="250">
-      <StackPanel>
-       <StackPanel Orientation="Horizontal">
-        <Ellipse Width="10" Height="10" Fill="#20D66B" Margin="0,0,9,0"/>
-        <TextBlock x:Name="SystemStatus" Text="Sistema pronto" Foreground="#31E17A" FontSize="17" FontWeight="Bold"/>
-       </StackPanel>
-       <TextBlock x:Name="StatusDetail" Text="Verificando componentes..." Foreground="#C3CAD5" FontSize="12" Margin="19,5,0,0"/>
+      <StackPanel><StackPanel Orientation="Horizontal">
+       <Ellipse x:Name="StatusIndicator" Width="10" Height="10" Fill="#F59E0B" Margin="0,0,9,0"/>
+       <TextBlock x:Name="SystemStatus" Text="Integração não confirmada" Foreground="#F5B04C" FontSize="17" FontWeight="Bold"/>
       </StackPanel>
+      <TextBlock x:Name="StatusDetail" Text="Verificando componentes..." Foreground="#C3CAD5" FontSize="12" Margin="19,5,0,0"/></StackPanel>
      </Border>
-     <Button x:Name="StartButton" Click="StartArena_Click" Background="#F47A08" Foreground="White" BorderBrush="#FFB23D" BorderThickness="2" Padding="52,18" FontSize="27" FontWeight="Black" Cursor="Hand" MinWidth="480">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-       <TextBlock Text="▶" FontSize="29" Margin="0,0,18,0" VerticalAlignment="Center"/>
-       <TextBlock Text="INICIAR ARENA" VerticalAlignment="Center"/>
-      </StackPanel>
+     <Button x:Name="StartButton" Click="StartArena_Click" Background="#F47A08" Foreground="White" BorderBrush="#FFB23D" BorderThickness="2" Padding="52,18" FontSize="25" FontWeight="Black" Cursor="Hand" MinWidth="480">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><TextBlock Text="▶" FontSize="29" Margin="0,0,18,0" VerticalAlignment="Center"/><TextBlock Text="ABRIR PAINEL BOT" VerticalAlignment="Center"/></StackPanel>
      </Button>
     </StackPanel>
    </Grid>
   </Grid>
-  <!-- Footer -->
   <Border Grid.Row="2" Background="#101521" BorderBrush="#303849" BorderThickness="0,1,0,0">
-   <Grid Margin="38,16">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid Margin="38,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel VerticalAlignment="Center">
      <TextBlock Text="CS2 AI ARENA" FontSize="14" FontWeight="ExtraBold" Foreground="#F5F7FA"/>
      <TextBlock Text="Melhorias de bots • partidas offline e servidores privados" FontSize="11" Foreground="#8995A8" Margin="0,4,0,0"/>
